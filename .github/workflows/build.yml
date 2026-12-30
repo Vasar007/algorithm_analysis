@@ -1,0 +1,38 @@
+name: Windows build
+
+on:
+  push:
+    branches: [master, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    strategy:
+      matrix:
+        configuration: [Debug, Release]
+    defaults:
+      run:
+        working-directory: Source/AlgorithmAnalysis
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install WiX if missing
+        if: matrix.configuration == 'Release'
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\MSBuild\Microsoft\WiX\v3.x\Wix.targets")) {
+            choco install wixtoolset --version=3.14.1 -y
+          }
+      - name: Build the x64 solution
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $msbuild = & $vswhere -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild/**/Bin/MSBuild.exe' | Select-Object -First 1
+          & $msbuild AlgorithmAnalysis.sln -restore -p:Configuration=${{ matrix.configuration }} -p:Platform=x64 -verbosity:minimal
+      - name: Check the MSI
+        if: matrix.configuration == 'Release'
+        run: |
+          if (!(Test-Path 'Applications/AlgorithmAnalysis.Installer/Installers/*.msi')) {
+            throw 'The release build did not produce an installer.'
+          }

@@ -27,7 +27,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Components.wxs" />
-    <Compile Include="ComponentsGenerated.wxs" />
+    <Compile Include="$(IntermediateOutputPath)ComponentsGenerated.wxs" />
     <Compile Include="Directories.wxs" />
     <Compile Include="Product.wxs" />
   </ItemGroup>
@@ -64,23 +64,23 @@
   <!-- Before build -->
   <Target Name="BeforeBuild">
     <!-- Clean previous build folder -->
-    <Exec Command="rd /s /q ..\AlgorithmAnalysis.DesktopApp\bin\$(Platform)\$(Configuration)\netcoreapp3.1\publish\win-$(Platform)" />
+    <RemoveDir Directories="$(IntermediateOutputPath)publish" />
     <!-- Publish dotnet core app -->
-    <Exec Command="dotnet publish ..\AlgorithmAnalysis.DesktopApp\AlgorithmAnalysis.DesktopApp.csproj -c $(Configuration) -r win-$(Platform) /p:PublishTrimmed=true -o ..\AlgorithmAnalysis.DesktopApp\bin\$(Platform)\$(Configuration)\netcoreapp3.1\publish\win-$(Platform)" />
+    <Exec Command="dotnet publish ..\AlgorithmAnalysis.DesktopApp\AlgorithmAnalysis.DesktopApp.csproj -c $(Configuration) -r win-$(Platform) --self-contained true -o $(IntermediateOutputPath)publish" />
     <!-- Get assembly version -->
-    <GetAssemblyIdentity AssemblyFiles="..\AlgorithmAnalysis.DesktopApp\bin\$(Platform)\$(Configuration)\netcoreapp3.1\publish\win-$(Platform)\AlgorithmAnalysis.DesktopApp.dll">
+    <GetAssemblyIdentity AssemblyFiles="$(IntermediateOutputPath)publish\AlgorithmAnalysis.DesktopApp.dll">
       <Output TaskParameter="Assemblies" ItemName="AssemblyVersion" />
     </GetAssemblyIdentity>
     <!-- Define some variables we need -->
     <PropertyGroup>
-      <DefineConstants>BuildVersion=%(AssemblyVersion.Version);BasePath=..\AlgorithmAnalysis.DesktopApp\bin\$(Platform)\$(Configuration)\netcoreapp3.1\publish\win-$(Platform)</DefineConstants>
+      <DefineConstants>BuildVersion=%(AssemblyVersion.Version);BasePath=$(IntermediateOutputPath)publish</DefineConstants>
     </PropertyGroup>
     <!-- Harvest file components from publish folder -->
-    <HeatDirectory OutputFile="ComponentsGenerated.wxs"
+    <HeatDirectory OutputFile="$(IntermediateOutputPath)ComponentsGenerated.wxs"
                    DirectoryRefId="INSTALLFOLDER"
                    ComponentGroupName="PublishedComponents"
                    SuppressCom="true"
-                   Directory="..\AlgorithmAnalysis.DesktopApp\bin\$(Platform)\$(Configuration)\netcoreapp3.1\publish\win-$(Platform)"
+                   Directory="$(IntermediateOutputPath)publish"
                    SuppressFragments="true"
                    SuppressRegistry="true"
                    SuppressRootDirectory="true"
@@ -91,7 +91,7 @@
   </Target>
   <Target Name="AfterBuild">
     <!-- Get assembly version -->
-    <GetAssemblyIdentity AssemblyFiles="..\AlgorithmAnalysis.DesktopApp\bin\$(Platform)\$(Configuration)\netcoreapp3.1\publish\win-$(Platform)\AlgorithmAnalysis.DesktopApp.dll">
+    <GetAssemblyIdentity AssemblyFiles="$(IntermediateOutputPath)publish\AlgorithmAnalysis.DesktopApp.dll">
       <Output TaskParameter="Assemblies" ItemName="AssemblyVersion" />
     </GetAssemblyIdentity>
     <!-- Rename and move final MSI -->
