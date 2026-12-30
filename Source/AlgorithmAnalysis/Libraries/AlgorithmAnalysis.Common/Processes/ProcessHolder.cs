@@ -9,16 +9,24 @@ namespace AlgorithmAnalysis.Common.Processes
     public sealed class ProcessHolder : IDisposable
     {
         private readonly Process _process;
+        private readonly Task<string>? _standardError;
 
         private bool _disposed;
 
 
-        private ProcessHolder(Process process)
+        private ProcessHolder(
+            Process process)
         {
             _process = process.ThrowIfNull(nameof(process));
+
+            if (_process.StartInfo.RedirectStandardError)
+            {
+                _standardError = _process.StandardError.ReadToEndAsync();
+            }
         }
 
-        public static ProcessHolder Start(ProcessLaunchContext launchContext)
+        public static ProcessHolder Start(
+            ProcessLaunchContext launchContext)
         {
             launchContext.ThrowIfNull(nameof(launchContext));
 
@@ -51,7 +59,7 @@ namespace AlgorithmAnalysis.Common.Processes
         {
             if (_process.HasExited) return true;
 
-            var miliseconds = (int) delay.TotalMilliseconds;
+            var miliseconds = (int)delay.TotalMilliseconds;
             return _process.WaitForExit(miliseconds);
         }
 
@@ -68,15 +76,13 @@ namespace AlgorithmAnalysis.Common.Processes
 
             try
             {
-                CancellationTokenSource cts = new CancellationTokenSource(delay);
-                Task waitingTask = _process.WaitForExitAsync(cts.Token);
-
-                await waitingTask;
-                return waitingTask.IsCompletedSuccessfully;
+                using var cts = new CancellationTokenSource(delay);
+                await _process.WaitForExitAsync(cts.Token);
+                return true;
             }
             catch (TaskCanceledException)
             {
-                return false;
+                return _process.HasExited;
             }
         }
 
@@ -89,14 +95,25 @@ namespace AlgorithmAnalysis.Common.Processes
 
         public void CheckExecutionStatus()
         {
-            if (!_process.StartInfo.RedirectStandardError) return;
+            if (_standardError is null) return;
 
-            const int exitSuccess = (int) ExitCode.EXIT_SUCCESS;
+            WaitForExit();
+            ThrowIfFailed(_standardError.GetAwaiter().GetResult());
+        }
 
-            string error = _process.StandardError.ReadToEnd();
-            if (_process.ExitCode != exitSuccess)
+        public async Task CheckExecutionStatusAsync()
+        {
+            if (_standardError is null) return;
+
+            await WaitForExitAsync();
+            ThrowIfFailed(await _standardError);
+        }
+
+        private void ThrowIfFailed(string error)
+        {
+            if (_process.ExitCode != (int)ExitCode.EXIT_SUCCESS)
             {
-                throw new ApplicationException($"Exception occured in analysis module: {error}");
+                throw new ApplicationException($"Exception occurred in analysis module: {error}");
             }
         }
 
