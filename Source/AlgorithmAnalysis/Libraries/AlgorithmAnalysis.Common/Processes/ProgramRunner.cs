@@ -11,12 +11,14 @@ namespace AlgorithmAnalysis.Common.Processes
         private bool _disposed;
 
 
-        public ProgramRunner(ProcessHolder processHolder)
+        public ProgramRunner(
+            ProcessHolder processHolder)
         {
             _processHolder = processHolder.ThrowIfNull(nameof(processHolder));
         }
 
-        public static ProgramRunner RunProgram(ProcessLaunchContext launchContext)
+        public static ProgramRunner RunProgram(
+            ProcessLaunchContext launchContext)
         {
             var processHolder = ProcessHolder.Start(launchContext);
 
@@ -25,29 +27,33 @@ namespace AlgorithmAnalysis.Common.Processes
 
         public void Wait()
         {
-            _processHolder.CheckExecutionStatus();
             _processHolder.WaitForExit();
+            _processHolder.CheckExecutionStatus();
         }
 
         public void Wait(TimeSpan delay)
         {
-            _processHolder.CheckExecutionStatus();
-            _processHolder.WaitForExit(delay);
+            if (_processHolder.WaitForExit(delay))
+            {
+                _processHolder.CheckExecutionStatus();
+            }
         }
 
-        public Task WaitAsync()
+        public async Task WaitAsync()
         {
-            _processHolder.CheckExecutionStatus();
-            return _processHolder.WaitForExitAsync();
+            await _processHolder.WaitForExitAsync();
+            await _processHolder.CheckExecutionStatusAsync();
         }
 
-        public Task WaitAsync(TimeSpan delay)
+        public async Task WaitAsync(TimeSpan delay)
         {
-            _processHolder.CheckExecutionStatus();
-            return _processHolder.WaitForExitAsync(delay);
+            if (await _processHolder.WaitForExitAsync(delay))
+            {
+                await _processHolder.CheckExecutionStatusAsync();
+            }
         }
 
-        #region IDisposable Impelementation
+        #region IDisposable Implementation
 
         public void Dispose()
         {
