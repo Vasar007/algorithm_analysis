@@ -29,3 +29,10 @@ endif()
 
 # Include sub-projects.
 add_subdirectory("Source/algorithms")
+
+include(CTest)
+if (BUILD_TESTING)
+    add_test(NAME pallotino COMMAND algorithm_analysis 0 4 6 1 1 graph_)
+    add_test(NAME insertion_sort COMMAND algorithm_analysis 1 4 6 1 1 sort_)
+    set_tests_properties(pallotino insertion_sort PROPERTIES FAIL_REGULAR_EXPRESSION "ERROR:")
+endif()
