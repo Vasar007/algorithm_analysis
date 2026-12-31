@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/hexpm/l/plug.svg)](https://github.com/Vasar007/algorithm_analysis/blob/master/LICENSE)
 [![Windows build](https://github.com/Vasar007/algorithm_analysis/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/Vasar007/algorithm_analysis/actions/workflows/build.yml)
-[![Travis (.org)](https://travis-ci.com/Vasar007/algorithm_analysis.svg?branch=master)](https://travis-ci.com/Vasar007/algorithm_analysis)
+[![C++ build](https://github.com/Vasar007/algorithm_analysis/actions/workflows/cpp.yml/badge.svg?branch=master)](https://github.com/Vasar007/algorithm_analysis/actions/workflows/cpp.yml)
 
 [![GitHub wiki](https://img.shields.io/badge/Docs-GitHub%20wiki-brightgreen)](https://github.com/Vasar007/algorithm_analysis/wiki)
 
